@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة إدارة ولمّ اشتراكات الصرف الصحي - عزبة درويش | م. أحمد شعبان السيد</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            water: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #f4f7f9;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar for Table */
+    .table-container::-webkit-scrollbar {
+      height: 10px;
+      width: 8px;
+    }
+    .table-container::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 8px;
+    }
+    .table-container::-webkit-scrollbar-thumb {
+      background: #0284c7;
+      border-radius: 8px;
+    }
+    .table-container::-webkit-scrollbar-thumb:hover {
+      background: #0369a1;
+    }
+
+    /* Sticky Columns in Table */
+    .sticky-col-id {
+      position: sticky;
+      right: 0;
+      z-index: 20;
+    }
+    .sticky-col-name {
+      position: sticky;
+      right: 54px;
+      z-index: 20;
+    }
+    thead th.sticky-col-id,
+    thead th.sticky-col-name {
+      z-index: 30;
+    }
+
+    /* Checkbox Button Animation */
+    .pay-box {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .pay-box:active {
+      transform: scale(0.88);
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #fff !important;
+        font-size: 11px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .table-container {
+        overflow: visible !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      th, td {
+        border: 1px solid #94a3b8 !important;
+        padding: 4px 3px !important;
+        font-size: 10px !important;
+        position: static !important;
+      }
+      .pay-box {
+        width: 20px !important;
+        height: 20px !important;
+        border: 1px solid #475569 !important;
+        box-shadow: none !important;
+      }
+      @page {
+        size: landscape;
+        margin: 10mm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Header Banner -->
+  <header class="bg-gradient-to-l from-water-900 via-water-800 to-brand-800 text-white shadow-lg border-b-4 border-brand-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Title & Location -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+            <i class="fa-solid fa-faucet-drip text-2xl sm:text-3xl text-brand-100"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="bg-brand-500/30 border border-brand-400/40 text-brand-100 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                <i class="fa-solid fa-location-dot ml-1"></i> مركز ومدينة الدلنجات
+              </span>
+              <span id="save-status-badge" class="bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="save-status-text">جاري الاتصال بالحفظ السحابي...</span>
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug">
+              منصة إدارة ولمّ اشتراكات الصرف الصحي - عزبة درويش
+            </h1>
+          </div>
+        </div>
+
+        <!-- Supervisor Badge -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/25 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-md self-start lg:self-center">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center font-black text-lg shadow shrink-0">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
+          <div>
+            <p class="text-[11px] text-water-100 font-semibold">إدارة وإشراف عام</p>
+            <p class="text-sm sm:text-base font-extrabold text-amber-300">
+              تحت إشراف المهندس أحمد شعبان السيد
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Print Only Header -->
+    <div class="hidden print-only text-center border-b-2 border-slate-800 pb-3 mb-4">
+      <h2 class="text-xl font-bold">كشف تحصيل اشتراكات الصرف الصحي - عزبة درويش (مركز ومدينة الدلنجات)</h2>
+      <p class="text-sm font-semibold mt-1">العام المالي: <span id="print-year-label">2026</span> | قيمة الاشتراك الشهري: <span id="print-fee-label">50</span> ج.م</p>
+      <p class="text-sm font-bold mt-1">تحت إشراف المهندس / أحمد شعبان السيد</p>
+    </div>
+
+    <!-- Year Control & Quick Actions Bar -->
+    <section class="no-print bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+      <!-- Year Selector & New Year Button -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2 bg-water-50 border border-water-200 rounded-xl px-3 py-2">
+          <i class="fa-regular fa-calendar-days text-water-700 text-lg"></i>
+          <label for="year-select" class="text-sm font-bold text-water-900">سنة الكشف:</label>
+          <select id="year-select" class="bg-white border border-water-300 text-water-900 font-extrabold text-base rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-water-500 cursor-pointer">
+            <!-- Populated by JS -->
+          </select>
+        </div>
+
+        <button id="btn-create-next-year" type="button" class="inline-flex items-center gap-2 bg-water-600 hover:bg-water-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+          <i class="fa-solid fa-calendar-plus"></i>
+          <span>فتح سنة جديدة</span>
+        </button>
+
+        <!-- Monthly Fee Input -->
+        <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5">
+          <i class="fa-solid fa-coins text-emerald-700"></i>
+          <label for="monthly-fee-input" class="text-xs sm:text-sm font-bold text-emerald-900">الاشتراك الشهري:</label>
+          <input id="monthly-fee-input" type="number" min="1" step="5" value="50" class="w-20 bg-white border border-emerald-300 text-emerald-950 font-extrabold text-sm text-center rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <span class="text-xs font-bold text-emerald-800">ج.م</span>
+        </div>
+      </div>
+
+      <!-- Edit Lock & Management Buttons -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Lock/Unlock Edit Toggle -->
+        <button id="btn-toggle-lock" type="button" class="inline-flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer" title="تفعيل أو قفل التعديل لمنع الضغط بالخطأ">
+          <i id="lock-icon" class="fa-solid fa-lock-open text-emerald-600"></i>
+          <span id="lock-text">التعديل مفتوح</span>
+        </button>
+
+        <!-- Add Subscriber Button -->
+        <button id="btn-open-add-modal" type="button" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>إضافة مشترك</span>
+        </button>
+
+        <!-- Export & Print Dropdown/Buttons -->
+        <button id="btn-copy-whatsapp" type="button" class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition cursor-pointer" title="نسخ ملخص الكشف لمشاركته على واتساب">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span class="hidden sm:inline">ملخص واتساب</span>
+        </button>
+
+        <button id="btn-export-csv" type="button" class="inline-flex items-center gap-2 bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition cursor-pointer" title="تصدير ملف Excel / CSV">
+          <i class="fa-solid fa-file-excel"></i>
+          <span class="hidden sm:inline">تصدير Excel</span>
+        </button>
+
+        <button id="btn-print" type="button" class="inline-flex items-center gap-2 bg-water-800 hover:bg-water-900 text-white font-bold text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition cursor-pointer" title="طباعة الكشف الورقي">
+          <i class="fa-solid fa-print"></i>
+          <span class="hidden sm:inline">طباعة</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Statistics Dashboard Cards -->
+    <section class="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Total Subscribers -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold text-slate-500 mb-1">إجمالي المشتركين بالكشف</p>
+          <div class="flex items-baseline gap-2">
+            <h3 id="stat-total-users" class="text-2xl sm:text-3xl font-black text-slate-800">26</h3>
+            <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">
+              مسدد بالكامل: <span id="stat-completed-users">0</span>
+            </span>
+          </div>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-water-100 text-water-700 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-users"></i>
+        </div>
+      </div>
+
+      <!-- Collection Progress -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <p class="text-xs font-bold text-slate-500">نسبة التحصيل السنوية (<span id="stat-year-badge">2026</span>)</p>
+            <h3 id="stat-percentage" class="text-2xl sm:text-3xl font-black text-water-700">0%</h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-chart-pie"></i>
+          </div>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+          <div id="stat-progress-bar" class="bg-gradient-to-l from-brand-500 to-water-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Total Collected Amount -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold text-slate-500 mb-1">إجمالي المبلغ المحصل</p>
+          <div class="flex items-baseline gap-1.5">
+            <h3 id="stat-collected-money" class="text-2xl sm:text-3xl font-black text-brand-600">0</h3>
+            <span class="text-xs font-bold text-slate-500">جنيه مصري</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">من إجمالي <span id="stat-expected-money">15,600</span> ج.م</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-700 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-sack-dollar"></i>
+        </div>
+      </div>
+
+      <!-- Remaining Amount -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold text-slate-500 mb-1">إجمالي المتبقي للتحصيل</p>
+          <div class="flex items-baseline gap-1.5">
+            <h3 id="stat-remaining-money" class="text-2xl sm:text-3xl font-black text-rose-600">15,600</h3>
+            <span class="text-xs font-bold text-slate-500">جنيه مصري</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">عدد الأشهر المتبقية: <span id="stat-remaining-months">312</span> شهر</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="no-print bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+      <!-- Search Input -->
+      <div class="relative flex-1 max-w-xl">
+        <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input id="search-input" type="text" placeholder="ابحث بالاسم (مثل: الزعبلاوي، شحاته) أو برقم الكشف (مثل: 1، 15)..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pr-11 pl-10 py-2.5 text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-water-500 focus:bg-white transition" />
+        <button id="btn-clear-search" type="button" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Quick Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-filter="all" class="filter-btn active-filter bg-water-700 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer">
+          الكل (<span id="count-all">26</span>)
+        </button>
+        <button type="button" data-filter="completed" class="filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer">
+          <i class="fa-solid fa-check-double text-brand-600 ml-1"></i> المسددون بالكامل (<span id="count-completed">0</span>)
+        </button>
+        <button type="button" data-filter="pending" class="filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer">
+          <i class="fa-solid fa-clock text-amber-600 ml-1"></i> متبقي عليهم (<span id="count-pending">26</span>)
+        </button>
+        <button type="button" data-filter="current_month" class="filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer">
+          <i class="fa-solid fa-calendar-check text-water-600 ml-1"></i> مسددو الشهر الحالي
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Collection Table Card -->
+    <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      <!-- Helper Hint Bar -->
+      <div class="no-print bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-circle-info text-water-600 text-sm"></i>
+          <span>اضغط على المربع بجانب اسم المشترك لتسجيل الدفع (<strong class="text-brand-700">✓</strong>) أو اضغط مرة أخرى لإلغائه. عند اكتمال 100% من الكشف يتم فتح السنة التالية تلقائياً.</span>
+        </div>
+        <div class="font-bold text-water-800">
+          تاريخ اليوم: <span id="today-date-label"></span>
+        </div>
+      </div>
+
+      <!-- Responsive Scrollable Table -->
+      <div class="table-container overflow-x-auto max-h-[68vh]">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-gradient-to-l from-water-900 to-water-800 text-white text-xs sm:text-sm font-extrabold select-none">
+              <th class="sticky-col-id bg-water-900 py-3.5 px-2 text-center w-[54px] min-w-[54px] border-l border-water-700">م</th>
+              <th class="sticky-col-name bg-water-900 py-3.5 px-3 text-right min-w-[185px] sm:min-w-[215px] border-l border-water-700 shadow-md">اسم المشترك</th>
+              <!-- 12 Months Headers -->
+              <th class="py-3 px-1.5 text-center min-w-[58px] border-l border-water-700/70">يناير<br><span class="text-[10px] font-normal text-water-200">1</span></th>
+              <th class="py-3 px-1.5 text-center min-w-[58px] border-l border-water-700/70">فبراير<br><span class="text-[10px] font-normal text-water-200">2</span></th>
+              <th class="py-3 px-1.5 text-center min-w-[58px] border-l border-water-700/70">مارس<br><span class="text-[10px] font-normal text-water-200">3</span></th>
+              <th class="py-3 px-1.5 text-center min-w-[58px] border-l border-water-700/70">أبريل<br><span class="text-[10px] font-normal text-water-200">4</span></th>
+              <th class="py-3 px-1.5 text-center min-w-[58px] border-l border-water-700/70">مايو<br><span class="text-[10px] font-normal text-water-200">5</span></th>
+              <th class="py-3 px-1.5 text-center min-w-[58px] border-l border-water-700/70">يونيو<br><span class="text-[10px] font-normal text-water-200">6</span></th>
+              <th class="py-3 px-1.5 text-center min-w-[58px] border-l border-water-700/70">يوليو<br><span class="text-[10px] font-normal text-water-200">7</span></th>
+              <th class="py-3 px-1.5 text-center min-w-[58px] border-l border-water-700/70">أغسطس<br><span class="text-[10px] font-normal text-water-200">8</span></th>
+              <th class="py-3 px-1.5 text-center min-w-[58px] border-l border-water-700/70">سبتمبر<br><span class="text-[10px] font-normal text-water-200">9</span></th>
+              <th class="py-3 px-1.5 text-center min-w-[58px] border-l border-water-700/70">أكتوبر<br><span class="text-[10px] font-normal text-water-200">10</span></th>
+              <th class="py-3 px-1.5 text-center min-w-[58px] border-l border-water-700/70">نوفمبر<br><span class="text-[10px] font-normal text-water-200">11</span></th>
+              <th class="py-3 px-1.5 text-center min-w-[58px] border-l border-water-700/70">ديسمبر<br><span class="text-[10px] font-normal text-water-200">12</span></th>
+              <th class="py-3.5 px-3 text-center min-w-[100px] border-l border-water-700">المدفوع</th>
+              <th class="py-3.5 px-3 text-center min-w-[95px] border-l border-water-700">الحالة</th>
+              <th class="no-print py-3.5 px-3 text-center min-w-[115px]">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="subscribers-tbody" class="divide-y divide-slate-200 text-sm">
+            <!-- Rows injected via JavaScript -->
+          </tbody>
+          <tfoot id="subscribers-tfoot" class="bg-slate-100 font-extrabold text-slate-800 border-t-2 border-slate-300 text-xs sm:text-sm">
+            <!-- Footer totals injected via JavaScript -->
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="empty-state" class="hidden py-12 px-4 text-center">
+        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+          <i class="fa-solid fa-user-slash"></i>
+        </div>
+        <h4 class="text-base font-bold text-slate-700">لا توجد نتائج مطابقة لبحثك</h4>
+        <p class="text-xs text-slate-500 mt-1">تأكد من كتابة الاسم أو رقم الكشف بشكل صحيح، أو قم بإلغاء الفلتر.</p>
+        <button id="btn-reset-filters" type="button" class="mt-4 bg-water-600 hover:bg-water-700 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+          إظهار جميع الأسماء
+        </button>
+      </div>
+    </section>
+
+    <!-- Print Signature Footer -->
+    <div class="hidden print-only mt-8 pt-4 grid grid-cols-3 text-center font-bold text-sm">
+      <div>أمين الصندوق / المحصل<br><br>.........................</div>
+      <div>لجنة متابعة عزبة درويش<br><br>.........................</div>
+      <div>يعتمد،، المشرف العام<br>المهندس / أحمد شعبان السيد</div>
+    </div>
+
+  </main>
+
+  <!-- Persistent Footer -->
+  <footer class="no-print bg-slate-900 text-slate-300 border-t-4 border-brand-600 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-right">
+        <p class="font-bold text-white text-sm sm:text-base">
+          منصة إدارة ولمّ اشتراكات الصرف الصحي - عزبة درويش
+        </p>
+        <p class="text-xs text-slate-400 mt-0.5">
+          التابعة لمركز ومدينة الدلنجات - محافظة البحيرة | جميع البيانات محفوظة تلقائياً
+        </p>
+      </div>
+      <div class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-center sm:text-left">
+        <p class="text-xs text-slate-400">تصميم وإدارة المنصة</p>
+        <p class="text-sm sm:text-base font-extrabold text-brand-400">
+          تحت إشراف المهندس أحمد شعبان السيد
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Add / Edit Subscriber -->
+  <div id="subscriber-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 animate-fade-in">
+      <div class="bg-gradient-to-l from-water-800 to-brand-700 px-5 py-4 text-white flex items-center justify-between">
+        <h3 id="modal-title" class="text-lg font-extrabold flex items-center gap-2">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>إضافة مشترك جديد للكشف</span>
+        </h3>
+        <button type="button" id="btn-close-modal" class="text-white/80 hover:text-white text-xl cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="subscriber-form" class="p-5 space-y-4">
+        <input type="hidden" id="edit-subscriber-id" />
+        <div>
+          <label for="subscriber-number-input" class="block text-xs font-bold text-slate-700 mb-1">رقم الكشف (م)</label>
+          <input id="subscriber-number-input" type="number" min="1" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-water-500" />
+        </div>
+        <div>
+          <label for="subscriber-name-input" class="block text-xs font-bold text-slate-700 mb-1">اسم المشترك بالكامل</label>
+          <input id="subscriber-name-input" type="text" required placeholder="أدخل الاسم ثلاثي أو رباعي..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-water-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-modal" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm px-4 py-2.5 rounded-xl cursor-pointer">
+            إلغاء
+          </button>
+          <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow cursor-pointer">
+            حفظ البيانات
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Custom Confirmation Dialog (No browser confirm/alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200 p-5 text-center space-y-4">
+      <div id="confirm-icon-wrapper" class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-2xl">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div>
+        <h4 id="confirm-title" class="text-lg font-extrabold text-slate-800">تأكيد الإجراء</h4>
+        <p id="confirm-message" class="text-sm text-slate-600 mt-1">هل أنت متأكد من تنفيذ هذا الإجراء؟</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button id="btn-confirm-cancel" type="button" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm py-2.5 rounded-xl cursor-pointer">
+          تراجع
+        </button>
+        <button id="btn-confirm-ok" type="button" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm py-2.5 rounded-xl shadow cursor-pointer">
+          نعم، تأكيد
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Year Completed Celebration & Auto Next Year -->
+  <div id="celebration-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border-2 border-brand-400 p-6 text-center space-y-4">
+      <div class="w-20 h-20 rounded-full bg-gradient-to-br from-brand-400 to-emerald-600 text-white flex items-center justify-center mx-auto text-4xl shadow-lg animate-bounce">
+        <i class="fa-solid fa-trophy"></i>
+      </div>
+      <div>
+        <span class="bg-brand-100 text-brand-800 text-xs font-extrabold px-3 py-1 rounded-full">اكتمل التحصيل بنسبة 100%</span>
+        <h3 id="celebration-title" class="text-xl font-black text-slate-800 mt-2">
+          مبارك! تم تحصيل جميع اشتراكات عام 2026 بالكامل
+        </h3>
+        <p id="celebration-desc" class="text-sm text-slate-600 mt-2 leading-relaxed">
+          قامت المنصة تلقائياً بإنشاء كشف العام الجديد (<strong id="next-year-highlight" class="text-water-700">2027</strong>) بنفس قائمة أسماء أهالي عزبة درويش ومربعات جديدة جاهزة للتحصيل.
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+        <button id="btn-stay-current-year" type="button" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm py-3 rounded-xl cursor-pointer">
+          البقاء في العام الحالي
+        </button>
+        <button id="btn-go-next-year" type="button" class="flex-1 bg-gradient-to-l from-water-700 to-brand-600 hover:opacity-95 text-white font-extrabold text-sm py-3 rounded-xl shadow-md cursor-pointer">
+          الانتقال لكشف <span id="btn-next-year-num">2027</span> الآن
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==========================================
+    // 1. INITIAL DATA & CONSTANTS
+    // ==========================================
+    const INITIAL_NAMES = [
+      "عيد السيد شحاته",
+      "السيد شحاته",
+      "شحاته السيد شحاته",
+      "محمد حمدي الزعبلاوي",
+      "وليد محمد الزعبلاوي",
+      "محمد كرومه السقا",
+      "احمد اشرف السقا",
+      "اشرف السقا",
+      "حماده محمود الزعبلاوي",
+      "حسام يسري الزعبلاوي",
+      "اسلام يسري الزعبلاوي",
+      "صلاح عبدلله جبريل",
+      "محمود عبدلله جبريل",
+      "احمد صلاح عبدلله",
+      "جمعه صلاح عبدلله",
+      "زين الزعبلاوي",
+      "عبود الزعبلاوي",
+      "محمد عبود الزعبلاوي",
+      "احمد عبود الزعبلاوي",
+      "احمد عوض الزعبلاوي",
+      "محمد عوض الزعبلاوي",
+      "محمد عبد الحميد الزعبلاوي",
+      "احمد عبدالحميد الزعبلاوي",
+      "عبد الحميد محمد الزعبلاوي",
+      "توفيق محمود",
+      "ايمن صلاح"
+    ];
+
+    const MONTHS_AR = [
+      "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+      "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+    ];
+
+    const STORAGE_KEY = "ezbet_darwish_sewage_ledger_v1";
+
+    // Default initial state structure
+    function createDefaultState() {
+      const currentYear = 2026;
+      const subscribers = INITIAL_NAMES.map((name, idx) => ({
+        id: `sub_${idx + 1}`,
+        number: idx + 1,
+        name: name
+      }));
+
+      const payments = {};
+      payments[currentYear] = {};
+      subscribers.forEach(sub => {
+        payments[currentYear][sub.id] = Array(12).fill(null); // null = unpaid, string = ISO date paid
+      });
+
+      return {
+        currentYear: currentYear,
+        availableYears: [currentYear],
+        monthlyFee: 50,
+        subscribers: subscribers,
+        payments: payments,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    // App Runtime State
+    let appState = createDefaultState();
+    let isLocked = false;
+    let searchQuery = "";
+    let activeFilter = "all";
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let docRef = null;
+    let isRemoteUpdating = false;
+    let confirmCallback = null;
+    let celebratedYears = new Set();
+
+    // ==========================================
+    // 2. PERSISTENCE (FIRESTORE + LOCAL BACKUP)
+    // ==========================================
+    function loadFromLocalFallback() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.subscribers) && parsed.payments) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn("Local backup read skipped:", e);
+      }
+      return null;
+    }
+
+    function saveToLocalFallback(state) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Local backup write skipped:", e);
+      }
+    }
+
+    function updateSaveBadge(status, text) {
+      const badge = document.getElementById("save-status-badge");
+      const label = document.getElementById("save-status-text");
+      if (!badge || !label) return;
+      label.textContent = text;
+      if (status === "saved") {
+        badge.className = "bg-emerald-500/25 border border-emerald-400/40 text-emerald-100 text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5";
+      } else if (status === "saving") {
+        badge.className = "bg-amber-500/25 border border-amber-400/40 text-amber-100 text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5";
+      } else {
+        badge.className = "bg-sky-500/25 border border-sky-400/40 text-sky-100 text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5";
+      }
+    }
+
+    async function persistState() {
+      appState.updatedAt = new Date().toISOString();
+      saveToLocalFallback(appState);
+      updateSaveBadge("saving", "جاري الحفظ...");
+
+      if (db && currentUser && docRef) {
+        try {
+          // Serialize nested arrays safely for Firestore
+          const payload = {
+            currentYear: appState.currentYear,
+            availableYears: appState.availableYears,
+            monthlyFee: Number(appState.monthlyFee) || 50,
+            subscribers: appState.subscribers,
+            paymentsJson: JSON.stringify(appState.payments),
+            updatedAt: appState.updatedAt
+          };
+          await setDoc(docRef, payload, { merge: true });
+          updateSaveBadge("saved", "تم الحفظ تلقائياً ✓");
+        } catch (err) {
+          console.error("Firestore save error:", err);
+          updateSaveBadge("saved", "محفوظ محلياً ✓");
+        }
+      } else {
+        setTimeout(() => {
+          updateSaveBadge("saved", "تم الحفظ تلقائياً ✓");
+        }, 250);
+      }
+    }
+
+    async function initCloudSync() {
+      // Load local first for instant display
+      const cached = loadFromLocalFallback();
+      if (cached) {
+        appState = cached;
+        ensureYearIntegrity(appState.currentYear);
+        renderAll();
+      }
+
+      try {
+        if (typeof __firebase_config !== "undefined" && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const appId = typeof __app_id !== "undefined" ? __app_id : "ezbet-darwish-app";
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          // Rule 3: Auth before queries
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          if (!currentUser) return;
+
+          // Rule 1: Strict public shared path so anyone opening the platform sees the synced ledger
+          docRef = doc(db, "artifacts", appId, "public", "data", "sewage_ledger", "ezbet_darwish_main");
+
+          onSnapshot(
+            docRef,
+            (snapshot) => {
+              if (snapshot.exists()) {
+                const data = snapshot.data();
+                isRemoteUpdating = true;
+                try {
+                  const parsedPayments = data.paymentsJson ? JSON.parse(data.paymentsJson) : appState.payments;
+                  appState = {
+                    currentYear: data.currentYear || appState.currentYear,
+                    availableYears: Array.isArray(data.availableYears) && data.availableYears.length > 0 ? data.availableYears : [2026],
+                    monthlyFee: Number(data.monthlyFee) || 50,
+                    subscribers: Array.isArray(data.subscribers) && data.subscribers.length > 0 ? data.subscribers : appState.subscribers,
+                    payments: parsedPayments,
+                    updatedAt: data.updatedAt || new Date().toISOString()
+                  };
+                  ensureYearIntegrity(appState.currentYear);
+                  saveToLocalFallback(appState);
+                  renderAll();
+                  updateSaveBadge("saved", "متزامن ومحفوظ سحابياً ✓");
+                } finally {
+                  isRemoteUpdating = false;
+                }
+              } else {
+                // First time initialization in Firestore
+                persistState();
+              }
+            },
+            (error) => {
+              console.error("Firestore snapshot error:", error);
+              updateSaveBadge("saved", "وضع الحفظ المحلي نشط ✓");
+            }
+          );
+        } else {
+          updateSaveBadge("saved", "تم الحفظ تلقائياً ✓");
+        }
+      } catch (err) {
+        console.error("Cloud init fallback:", err);
+        updateSaveBadge("saved", "تم الحفظ تلقائياً ✓");
+      }
+    }
+
+    // ==========================================
+    // 3. DATA INTEGRITY & AUTO-YEAR ROLLOVER
+    // ==========================================
+    function ensureYearIntegrity(year) {
+      if (!appState.availableYears.includes(year)) {
+        appState.availableYears.push(year);
+        appState.availableYears.sort((a, b) => a - b);
+      }
+      if (!appState.payments[year]) {
+        appState.payments[year] = {};
+      }
+      appState.subscribers.forEach(sub => {
+        if (!Array.isArray(appState.payments[year][sub.id]) || appState.payments[year][sub.id].length !== 12) {
+          appState.payments[year][sub.id] = Array(12).fill(null);
+        }
+      });
+    }
+
+    function createYearLedger(targetYear, switchToIt = false) {
+      const yr = Number(targetYear);
+      const alreadyExists = appState.availableYears.includes(yr);
+      ensureYearIntegrity(yr);
+      if (switchToIt) {
+        appState.currentYear = yr;
+      }
+      persistState();
+      renderAll();
+      return !alreadyExists;
+    }
+
+    function checkAndTriggerAutoNextYear(year) {
+      if (appState.subscribers.length === 0) return;
+
+      const yearData = appState.payments[year] || {};
+      let allPaid = true;
+
+      for (const sub of appState.subscribers) {
+        const months = yearData[sub.id] || [];
+        if (months.length < 12 || months.some(m => !m)) {
+          allPaid = false;
+          break;
+        }
+      }
+
+      if (allPaid) {
+        const nextYear = Number(year) + 1;
+        const createdNew = createYearLedger(nextYear, false);
+
+        if (!celebratedYears.has(year)) {
+          celebratedYears.add(year);
+          showCelebrationModal(year, nextYear, createdNew);
+        }
+      }
+    }
+
+    // ==========================================
+    // 4. ARABIC TEXT NORMALIZATION FOR SEARCH
+    // ==========================================
+    function normalizeArabic(text) {
+      if (!text) return "";
+      return String(text)
+        .trim()
+        .toLowerCase()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/[\u064B-\u065F]/g, ""); // remove tashkeel
+    }
+
+    // ==========================================
+    // 5. UI RENDERING FUNCTIONS
+    // ==========================================
+    function renderYearDropdown() {
+      const select = document.getElementById("year-select");
+      select.innerHTML = "";
+      const sortedYears = [...appState.availableYears].sort((a, b) => a - b);
+      sortedYears.forEach(yr => {
+        const opt = document.createElement("option");
+        opt.value = yr;
+        opt.textContent = `عام ${yr}`;
+        if (yr === Number(appState.currentYear)) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+
+      document.getElementById("stat-year-badge").textContent = appState.currentYear;
+      document.getElementById("print-year-label").textContent = appState.currentYear;
+      document.getElementById("print-fee-label").textContent = appState.monthlyFee;
+      document.getElementById("monthly-fee-input").value = appState.monthlyFee;
+    }
+
+    function getFilteredSubscribers() {
+      const year = appState.currentYear;
+      const yearPayments = appState.payments[year] || {};
+      const currentMonthIdx = new Date().getMonth(); // 0..11
+      const normQuery = normalizeArabic(searchQuery);
+
+      // Sort subscribers by their sheet number ascending
+      const sorted = [...appState.subscribers].sort((a, b) => a.number - b.number);
+
+      return sorted.filter(sub => {
+        const months = yearPayments[sub.id] || Array(12).fill(null);
+        const paidCount = months.filter(Boolean).length;
+
+        // Filter check
+        if (activeFilter === "completed" && paidCount !== 12) return false;
+        if (activeFilter === "pending" && paidCount === 12) return false;
+        if (activeFilter === "current_month" && !months[currentMonthIdx]) return false;
+
+        // Search check (matches exact/partial number OR normalized Arabic name)
+        if (normQuery) {
+          const numMatch = String(sub.number) === normQuery || String(sub.number).includes(normQuery);
+          const nameMatch = normalizeArabic(sub.name).includes(normQuery);
+          return numMatch || nameMatch;
+        }
+        return true;
+      });
+    }
+
+    function renderStatsAndCounts() {
+      const year = appState.currentYear;
+      const fee = Number(appState.monthlyFee) || 0;
+      const yearPayments = appState.payments[year] || {};
+      const totalSubs = appState.subscribers.length;
+
+      let totalPaidMonths = 0;
+      let completedSubsCount = 0;
+
+      appState.subscribers.forEach(sub => {
+        const months = yearPayments[sub.id] || Array(12).fill(null);
+        const paidCount = months.filter(Boolean).length;
+        totalPaidMonths += paidCount;
+        if (paidCount === 12) completedSubsCount++;
+      });
+
+      const totalExpectedMonths = totalSubs * 12;
+      const remainingMonths = Math.max(0, totalExpectedMonths - totalPaidMonths);
+      const collectedMoney = totalPaidMonths * fee;
+      const expectedMoney = totalExpectedMonths * fee;
+      const remainingMoney = remainingMonths * fee;
+      const percentage = totalExpectedMonths > 0 ? Math.round((totalPaidMonths / totalExpectedMonths) * 100) : 0;
+
+      document.getElementById("stat-total-users").textContent = totalSubs;
+      document.getElementById("stat-completed-users").textContent = completedSubsCount;
+      document.getElementById("stat-percentage").textContent = `${percentage}%`;
+      document.getElementById("stat-progress-bar").style.width = `${percentage}%`;
+      document.getElementById("stat-collected-money").textContent = collectedMoney.toLocaleString("ar-EG");
+      document.getElementById("stat-expected-money").textContent = expectedMoney.toLocaleString("ar-EG");
+      document.getElementById("stat-remaining-money").textContent = remainingMoney.toLocaleString("ar-EG");
+      document.getElementById("stat-remaining-months").textContent = remainingMonths.toLocaleString("ar-EG");
+
+      // Filter pill counters
+      document.getElementById("count-all").textContent = totalSubs;
+      document.getElementById("count-completed").textContent = completedSubsCount;
+      document.getElementById("count-pending").textContent = Math.max(0, totalSubs - completedSubsCount);
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("subscribers-tbody");
+      const tfoot = document.getElementById("subscribers-tfoot");
+      const emptyState = document.getElementById("empty-state");
+
+      const year = appState.currentYear;
+      const fee = Number(appState.monthlyFee) || 0;
+      const yearPayments = appState.payments[year] || {};
+      const filteredSubs = getFilteredSubscribers();
+
+      tbody.innerHTML = "";
+
+      if (filteredSubs.length === 0) {
+        emptyState.classList.remove("hidden");
+        tfoot.innerHTML = "";
+        return;
+      } else {
+        emptyState.classList.add("hidden");
+      }
+
+      const monthColumnTotals = Array(12).fill(0);
+      let grandPaidMonths = 0;
+
+      filteredSubs.forEach((sub, rowIndex) => {
+        const months = yearPayments[sub.id] || Array(12).fill(null);
+        const paidCount = months.filter(Boolean).length;
+        const isRowComplete = paidCount === 12;
+        const rowPaidAmount = paidCount * fee;
+        grandPaidMonths += paidCount;
+
+        const tr = document.createElement("tr");
+        tr.className = isRowComplete
+          ? "bg-emerald-50/60 hover:bg-emerald-100/60 transition-colors"
+          : (rowIndex % 2 === 0 ? "bg-white hover:bg-water-50/60 transition-colors" : "bg-slate-50/50 hover:bg-water-50/60 transition-colors");
+
+        const stickyBgClass = isRowComplete ? "bg-emerald-50" : (rowIndex % 2 === 0 ? "bg-white" : "bg-slate-50");
+
+        // Column 1: Number
+        const tdNum = document.createElement("td");
+        tdNum.className = `sticky-col-id ${stickyBgClass} py-2.5 px-2 text-center font-black text-water-900 border-l border-slate-200`;
+        tdNum.textContent = sub.number;
+        tr.appendChild(tdNum);
+
+        // Column 2: Name
+        const tdName = document.createElement("td");
+        tdName.className = `sticky-col-name ${stickyBgClass} py-2.5 px-3 font-bold text-slate-800 border-l border-slate-200 shadow-xs whitespace-nowrap`;
+        tdName.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span>${escapeHtml(sub.name)}</span>
+            <span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">${paidCount}/12</span>
+          </div>
+        `;
+        tr.appendChild(tdName);
+
+        // Columns 3..14: 12 Month Checkboxes
+        for (let m = 0; m < 12; m++) {
+          const paidDate = months[m];
+          const isPaid = Boolean(paidDate);
+          if (isPaid) monthColumnTotals[m]++;
+
+          const tdMonth = document.createElement("td");
+          tdMonth.className = "py-2 px-1 text-center border-l border-slate-100";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("aria-label", `${sub.name} - ${MONTHS_AR[m]}`);
+          btn.title = isPaid
+            ? `تم السداد (${MONTHS_AR[m]}) بتاريخ: ${formatDateShort(paidDate)} — اضغط لإلغاء علامة الصح`
+            : `غير مسدد (${MONTHS_AR[m]}) — اضغط لتسجيل الدفع`;
+
+          if (isPaid) {
+            btn.className = `pay-box w-8 h-8 sm:w-9 sm:h-9 mx-auto rounded-xl bg-gradient-to-br from-brand-500 to-emerald-600 text-white shadow-sm border border-emerald-600 flex items-center justify-center text-base sm:text-lg font-black ${isLocked ? "opacity-80 cursor-not-allowed" : "cursor-pointer hover:brightness-110"}`;
+            btn.innerHTML = `<i class="fa-solid fa-check"></i>`;
+          } else {
+            btn.className = `pay-box w-8 h-8 sm:w-9 sm:h-9 mx-auto rounded-xl bg-white border-2 border-slate-300 text-transparent flex items-center justify-center ${isLocked ? "opacity-60 cursor-not-allowed" : "cursor-pointer hover:border-water-500 hover:bg-water-50"}`;
+            btn.innerHTML = `<i class="fa-solid fa-check text-xs"></i>`;
+          }
+
+          btn.addEventListener("click", () => toggleMonthPayment(sub.id, m));
+          tdMonth.appendChild(btn);
+          tr.appendChild(tdMonth);
+        }
+
+        // Column 15: Total Paid Money for Subscriber
+        const tdTotal = document.createElement("td");
+        tdTotal.className = "py-2.5 px-2 text-center font-extrabold text-slate-800 border-l border-slate-200 whitespace-nowrap";
+        tdTotal.innerHTML = `<span class="${isRowComplete ? 'text-brand-700' : 'text-slate-700'}">${rowPaidAmount.toLocaleString("ar-EG")}</span> <span class="text-[10px] text-slate-400">ج.م</span>`;
+        tr.appendChild(tdTotal);
+
+        // Column 16: Status Badge
+        const tdStatus = document.createElement("td");
+        tdStatus.className = "py-2.5 px-2 text-center border-l border-slate-200 whitespace-nowrap";
+        if (isRowComplete) {
+          tdStatus.innerHTML = `<span class="inline-flex items-center gap-1 bg-brand-100 text-brand-800 border border-brand-300 text-xs font-extrabold px-2.5 py-1 rounded-full"><i class="fa-solid fa-circle-check"></i> خالص</span>`;
+        } else if (paidCount === 0) {
+          tdStatus.innerHTML = `<span class="inline-flex items-center gap-1 bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1 rounded-full">لم يسدد</span>`;
+        } else {
+          tdStatus.innerHTML = `<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-2.5 py-1 rounded-full">متبقي ${12 - paidCount}</span>`;
+        }
+        tr.appendChild(tdStatus);
+
+        // Column 17: Row Actions (Pay All Year / Edit Name / Delete)
+        const tdActions = document.createElement("td");
+        tdActions.className = "no-print py-2 px-2 text-center whitespace-nowrap";
+        tdActions.innerHTML = `
+          <div class="inline-flex items-center gap-1">
+            <button type="button" class="btn-toggle-row-all p-1.5 rounded-lg ${isRowComplete ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' : 'bg-brand-100 text-brand-700 hover:bg-brand-200'} transition cursor-pointer" title="${isRowComplete ? 'إلغاء تحديد جميع أشهر السنة' : 'تحديد السنة كاملة (12 شهر) بضغطة واحدة'}">
+              <i class="fa-solid ${isRowComplete ? 'fa-rotate-left' : 'fa-check-double'} text-xs"></i>
+            </button>
+            <button type="button" class="btn-edit-sub p-1.5 rounded-lg bg-sky-100 text-sky-700 hover:bg-sky-200 transition cursor-pointer" title="تعديل الاسم أو الرقم">
+              <i class="fa-solid fa-pen text-xs"></i>
+            </button>
+            <button type="button" class="btn-del-sub p-1.5 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 transition cursor-pointer" title="حذف المشترك">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        `;
+
+        tdActions.querySelector(".btn-toggle-row-all").addEventListener("click", () => toggleAllMonthsForSubscriber(sub.id));
+        tdActions.querySelector(".btn-edit-sub").addEventListener("click", () => openEditModal(sub));
+        tdActions.querySelector(".btn-del-sub").addEventListener("click", () => confirmDeleteSubscriber(sub));
+
+        tr.appendChild(tdActions);
+        tbody.appendChild(tr);
+      });
+
+      // Render Footer Summary Row
+      const totalDisplayed = filteredSubs.length;
+      let footerHtml = `
+        <tr>
+          <td class="sticky-col-id bg-slate-200 py-3 px-2 text-center border-l border-slate-300">#</td>
+          <td class="sticky-col-name bg-slate-200 py-3 px-3 text-right border-l border-slate-300">إجمالي المسددين بالشهر (${totalDisplayed})</td>
+      `;
+      for (let m = 0; m < 12; m++) {
+        const count = monthColumnTotals[m];
+        const fullMonth = count === totalDisplayed && totalDisplayed > 0;
+        footerHtml += `<td class="py-3 px-1 text-center border-l border-slate-300 ${fullMonth ? 'text-brand-700 bg-brand-100/70' : 'text-slate-700'}">${count}/${totalDisplayed}</td>`;
+      }
+      footerHtml += `
+          <td class="py-3 px-2 text-center border-l border-slate-300 text-brand-800">${(grandPaidMonths * fee).toLocaleString("ar-EG")} ج.م</td>
+          <td class="py-3 px-2 text-center border-l border-slate-300">${grandPaidMonths} شهر</td>
+          <td class="no-print py-3 px-2 text-center">-</td>
+        </tr>
+      `;
+      tfoot.innerHTML = footerHtml;
+    }
+
+    function renderAll() {
+      ensureYearIntegrity(appState.currentYear);
+      renderYearDropdown();
+      renderStatsAndCounts();
+      renderTable();
+    }
+
+    // ==========================================
+    // 6. USER INTERACTION HANDLERS
+    // ==========================================
+    function toggleMonthPayment(subId, monthIndex) {
+      if (isLocked) {
+        showToast("الكشف مقفل حالياً لمنع التعديل بالخطأ. اضغط على زر (التعديل مقفل) لفتحه.", "warning");
+        return;
+      }
+      const year = appState.currentYear;
+      ensureYearIntegrity(year);
+
+      const currentVal = appState.payments[year][subId][monthIndex];
+      const sub = appState.subscribers.find(s => s.id === subId);
+
+      if (currentVal) {
+        // Remove checkmark
+        appState.payments[year][subId][monthIndex] = null;
+        showToast(`تم إلغاء علامة الصح لشهر ${MONTHS_AR[monthIndex]} (${sub ? sub.name : ""})`, "info");
+      } else {
+        // Add checkmark
+        appState.payments[year][subId][monthIndex] = new Date().toISOString();
+        showToast(`تم تسجيل سداد شهر ${MONTHS_AR[monthIndex]} - ${sub ? sub.name : ""} ✓`, "success");
+      }
+
+      persistState();
+      renderAll();
+
+      // Check if 100% of the year is now paid
+      if (!currentVal) {
+        checkAndTriggerAutoNextYear(year);
+      }
+    }
+
+    function toggleAllMonthsForSubscriber(subId) {
+      if (isLocked) {
+        showToast("الكشف مقفل حالياً. افتح القفل أولاً للتعديل.", "warning");
+        return;
+      }
+      const year = appState.currentYear;
+      ensureYearIntegrity(year);
+      const months = appState.payments[year][subId];
+      const isAllPaid = months.every(Boolean);
+      const sub = appState.subscribers.find(s => s.id === subId);
+
+      if (isAllPaid) {
+        appState.payments[year][subId] = Array(12).fill(null);
+        showToast(`تم إلغاء تحديد جميع أشهر عام ${year} للمشترك: ${sub.name}`, "info");
+      } else {
+        const now = new Date().toISOString();
+        appState.payments[year][subId] = Array(12).fill(now);
+        showToast(`تم تسجيل سداد عام ${year} بالكامل للمشترك: ${sub.name} ✓`, "success");
+      }
+
+      persistState();
+      renderAll();
+
+      if (!isAllPaid) {
+        checkAndTriggerAutoNextYear(year);
+      }
+    }
+
+    // ==========================================
+    // 7. MODALS & NOTIFICATIONS
+    // ==========================================
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const styles = {
+        success: "bg-emerald-800 text-white border-emerald-500",
+        info: "bg-water-800 text-white border-water-500",
+        warning: "bg-amber-700 text-white border-amber-400",
+        error: "bg-rose-800 text-white border-rose-500"
+      };
+
+      const icons = {
+        success: "fa-circle-check text-emerald-300",
+        info: "fa-circle-info text-sky-300",
+        warning: "fa-triangle-exclamation text-amber-300",
+        error: "fa-circle-xmark text-rose-300"
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border-r-4 text-xs sm:text-sm font-bold transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} text-lg shrink-0"></i>
+        <span class="leading-snug">${escapeHtml(message)}</span>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(10px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openConfirmModal({ title, message, onConfirm }) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      confirmCallback = null;
+    }
+
+    function showCelebrationModal(completedYear, nextYear, createdNew) {
+      document.getElementById("celebration-title").textContent = `مبارك! تم تحصيل جميع اشتراكات عام ${completedYear} بالكامل (100%)`;
+      document.getElementById("next-year-highlight").textContent = nextYear;
+      document.getElementById("btn-next-year-num").textContent = nextYear;
+      document.getElementById("celebration-desc").innerHTML = createdNew
+        ? `قامت المنصة <strong>تلقائياً</strong> بإنشاء كشف العام الجديد (<strong class="text-water-700">${nextYear}</strong>) بنفس قائمة أسماء أهالي عزبة درويش ومربعات جديدة فارغة جاهزة للتحصيل.`
+        : `كشف العام الجديد (<strong class="text-water-700">${nextYear}</strong>) جاهز بالفعل بنفس قائمة الأسماء للبدء في التحصيل.`;
+
+      const modal = document.getElementById("celebration-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      document.getElementById("btn-go-next-year").onclick = () => {
+        appState.currentYear = nextYear;
+        persistState();
+        renderAll();
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        showToast(`تم الانتقال إلى كشف عام ${nextYear}`, "success");
+      };
+
+      document.getElementById("btn-stay-current-year").onclick = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+    }
+
+    // Add/Edit Subscriber Modal Handlers
+    function openAddModal() {
+      if (isLocked) {
+        showToast("الكشف مقفل حالياً. افتح القفل أولاً لإضافة مشترك.", "warning");
+        return;
+      }
+      const maxNum = appState.subscribers.reduce((max, s) => Math.max(max, Number(s.number) || 0), 0);
+      document.getElementById("modal-title").innerHTML = `<i class="fa-solid fa-user-plus"></i> <span>إضافة مشترك جديد للكشف</span>`;
+      document.getElementById("edit-subscriber-id").value = "";
+      document.getElementById("subscriber-number-input").value = maxNum + 1;
+      document.getElementById("subscriber-name-input").value = "";
+
+      const modal = document.getElementById("subscriber-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("subscriber-name-input").focus();
+    }
+
+    function openEditModal(sub) {
+      if (isLocked) {
+        showToast("الكشف مقفل حالياً. افتح القفل أولاً لتعديل البيانات.", "warning");
+        return;
+      }
+      document.getElementById("modal-title").innerHTML = `<i class="fa-solid fa-user-pen"></i> <span>تعديل بيانات المشترك</span>`;
+      document.getElementById("edit-subscriber-id").value = sub.id;
+      document.getElementById("subscriber-number-input").value = sub.number;
+      document.getElementById("subscriber-name-input").value = sub.name;
+
+      const modal = document.getElementById("subscriber-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("subscriber-name-input").focus();
+    }
+
+    function closeSubscriberModal() {
+      const modal = document.getElementById("subscriber-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmDeleteSubscriber(sub) {
+      if (isLocked) {
+        showToast("الكشف مقفل حالياً. افتح القفل أولاً لحذف مشترك.", "warning");
+        return;
+      }
+      openConfirmModal({
+        title: "حذف مشترك من الكشف",
+        message: `هل أنت متأكد من حذف (${sub.name} - رقم ${sub.number}) من الكشف؟`,
+        onConfirm: () => {
+          appState.subscribers = appState.subscribers.filter(s => s.id !== sub.id);
+          Object.keys(appState.payments).forEach(yr => {
+            if (appState.payments[yr]) {
+              delete appState.payments[yr][sub.id];
+            }
+          });
+          persistState();
+          renderAll();
+          showToast(`تم حذف (${sub.name}) من الكشف`, "info");
+        }
+      });
+    }
+
+    // ==========================================
+    // 8. EXPORT, WHATSAPP SUMMARY & PRINT
+    // ==========================================
+    function copyWhatsAppSummary() {
+      const year = appState.currentYear;
+      const fee = Number(appState.monthlyFee) || 0;
+      const yearPayments = appState.payments[year] || {};
+      const totalSubs = appState.subscribers.length;
+
+      let totalPaidMonths = 0;
+      let completedNames = [];
+      let pendingCount = 0;
+
+      const sorted = [...appState.subscribers].sort((a, b) => a.number - b.number);
+      sorted.forEach(sub => {
+        const months = yearPayments[sub.id] || Array(12).fill(null);
+        const count = months.filter(Boolean).length;
+        totalPaidMonths += count;
+        if (count === 12) {
+          completedNames.push(`✅ ${sub.number}. ${sub.name}`);
+        } else {
+          pendingCount++;
+        }
+      });
+
+      const collected = totalPaidMonths * fee;
+      const totalExpected = totalSubs * 12 * fee;
+      const pct = totalExpected > 0 ? Math.round((collected / totalExpected) * 100) : 0;
+
+      const summaryText = [
+        `📋 *تقرير تحصيل اشتراكات الصرف الصحي - عزبة درويش*`,
+        `📍 مركز ومدينة الدلنجات`,
+        `👷‍♂️ *تحت إشراف المهندس أحمد شعبان السيد*`,
+        `📅 *العام المالي:* ${year} | *الاشتراك الشهري:* ${fee} ج.م`,
+        `────────────────────`,
+        `👥 إجمالي المشتركين: ${totalSubs}`,
+        `📊 نسبة التحصيل: ${pct}%`,
+        `💰 إجمالي المحصل: ${collected.toLocaleString("ar-EG")} ج.م`,
+        `⏳ إجمالي المتبقي: ${(totalExpected - collected).toLocaleString("ar-EG")} ج.م`,
+        `✅ المسددون للعام بالكامل: ${completedNames.length} مشترك`,
+        `⚠️ المتبقي عليهم شهور: ${pendingCount} مشترك`,
+        `────────────────────`,
+        `تاريخ التقرير: ${new Date().toLocaleDateString("ar-EG")}`
+      ].join("\n");
+
+      // Clipboard copy using textarea + execCommand for iFrame compatibility
+      const tempArea = document.createElement("textarea");
+      tempArea.value = summaryText;
+      tempArea.style.position = "fixed";
+      tempArea.style.opacity = "0";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        showToast("تم نسخ ملخص الكشف بنجاح! يمكنك لصقه الآن في واتساب.", "success");
+      } catch (e) {
+        showToast("تعذر النسخ التلقائي، يرجى المحاولة مرة أخرى.", "error");
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function exportToCsv() {
+      const year = appState.currentYear;
+      const fee = Number(appState.monthlyFee) || 0;
+      const yearPayments = appState.payments[year] || {};
+      const sorted = [...appState.subscribers].sort((a, b) => a.number - b.number);
+
+      const headers = ["م", "اسم المشترك", ...MONTHS_AR, "عدد الأشهر المدفوعة", "إجمالي المدفوع (ج.م)", "الحالة"];
+      const rows = [headers];
+
+      sorted.forEach(sub => {
+        const months = yearPayments[sub.id] || Array(12).fill(null);
+        const paidCount = months.filter(Boolean).length;
+        const monthMarks = months.map(m => (m ? "تم الدفع" : "لم يدفع"));
+        const status = paidCount === 12 ? "خالص" : `متبقي ${12 - paidCount}`;
+        rows.push([
+          sub.number,
+          `"${sub.name.replace(/"/g, '""')}"`,
+          ...monthMarks,
+          paidCount,
+          paidCount * fee,
+          status
+        ]);
+      });
+
+      // Add BOM for Arabic UTF-8 in Excel
+      const csvContent = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `كشف_صرف_صحي_عزبة_درويش_${year}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`تم تصدير ملف كشف عام ${year} بنجاح`, "success");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatDateShort(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" });
+      } catch {
+        return "";
+      }
+    }
+
+    // ==========================================
+    // 9. EVENT LISTENERS SETUP
+    // ==========================================
+    function bindEvents() {
+      // Today's Date display
+      document.getElementById("today-date-label").textContent = new Date().toLocaleDateString("ar-EG", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+
+      // Year selection change
+      document.getElementById("year-select").addEventListener("change", (e) => {
+        appState.currentYear = Number(e.target.value);
+        persistState();
+        renderAll();
+        showToast(`تم عرض كشف عام ${appState.currentYear}`, "info");
+      });
+
+      // Manual create next year button
+      document.getElementById("btn-create-next-year").addEventListener("click", () => {
+        const maxYear = Math.max(...appState.availableYears);
+        const nextYear = maxYear + 1;
+        openConfirmModal({
+          title: `فتح كشف عام ${nextYear}`,
+          message: `هل تريد إنشاء كشف جديد لعام ${nextYear} بنفس قائمة المشتركين الحاليين (${appState.subscribers.length} مشترك) والانتقال إليه؟`,
+          onConfirm: () => {
+            createYearLedger(nextYear, true);
+            showToast(`تم إنشاء والانتقال إلى كشف عام ${nextYear} بنجاح ✓`, "success");
+          }
+        });
+      });
+
+      // Monthly fee change
+      document.getElementById("monthly-fee-input").addEventListener("change", (e) => {
+        const val = Math.max(1, Number(e.target.value) || 50);
+        appState.monthlyFee = val;
+        persistState();
+        renderAll();
+        showToast(`تم تحديث قيمة الاشتراك الشهري إلى ${val} ج.م`, "info");
+      });
+
+      // Lock / Unlock Edit toggle
+      document.getElementById("btn-toggle-lock").addEventListener("click", () => {
+        isLocked = !isLocked;
+        const icon = document.getElementById("lock-icon");
+        const text = document.getElementById("lock-text");
+        const btn = document.getElementById("btn-toggle-lock");
+
+        if (isLocked) {
+          icon.className = "fa-solid fa-lock text-rose-600";
+          text.textContent = "التعديل مقفل";
+          btn.className = "inline-flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 font-bold text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer";
+          showToast("تم قفل التعديل لحماية البيانات من الضغط بالخطأ", "warning");
+        } else {
+          icon.className = "fa-solid fa-lock-open text-emerald-600";
+          text.textContent = "التعديل مفتوح";
+          btn.className = "inline-flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer";
+          showToast("تم فتح التعديل، يمكنك الآن وضع أو إزالة علامة الصح", "success");
+        }
+        renderTable();
+      });
+
+      // Search input
+      const searchInput = document.getElementById("search-input");
+      const clearSearchBtn = document.getElementById("btn-clear-search");
+
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle("hidden", !searchQuery);
+        renderTable();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        renderTable();
+      });
+
+      // Filter buttons
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => {
+            b.className = "filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer";
+          });
+          btn.className = "filter-btn active-filter bg-water-700 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer";
+          activeFilter = btn.dataset.filter;
+          renderTable();
+        });
+      });
+
+      // Reset filters button in empty state
+      document.getElementById("btn-reset-filters").addEventListener("click", () => {
+        searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        activeFilter = "all";
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          b.className = b.dataset.filter === "all"
+            ? "filter-btn active-filter bg-water-700 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer"
+            : "filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer";
+        });
+        renderTable();
+      });
+
+      // Add/Edit Modal events
+      document.getElementById("btn-open-add-modal").addEventListener("click", openAddModal);
+      document.getElementById("btn-close-modal").addEventListener("click", closeSubscriberModal);
+      document.getElementById("btn-cancel-modal").addEventListener("click", closeSubscriberModal);
+
+      document.getElementById("subscriber-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("edit-subscriber-id").value;
+        const numVal = Number(document.getElementById("subscriber-number-input").value);
+        const nameVal = document.getElementById("subscriber-name-input").value.trim();
+
+        if (!nameVal || !numVal) return;
+
+        if (editId) {
+          const target = appState.subscribers.find(s => s.id === editId);
+          if (target) {
+            target.number = numVal;
+            target.name = nameVal;
+            showToast(`تم تعديل بيانات (${nameVal}) بنجاح ✓`, "success");
+          }
+        } else {
+          const newId = `sub_${Date.now()}`;
+          appState.subscribers.push({
+            id: newId,
+            number: numVal,
+            name: nameVal
+          });
+          // Initialize empty 12 months across all existing years
+          appState.availableYears.forEach(yr => {
+            ensureYearIntegrity(yr);
+          });
+          showToast(`تمت إضافة (${nameVal}) برقم كشف ${numVal} ✓`, "success");
+        }
+
+        persistState();
+        renderAll();
+        closeSubscriberModal();
+      });
+
+      // Confirm Modal buttons
+      document.getElementById("btn-confirm-cancel").addEventListener("click", closeConfirmModal);
+      document.getElementById("btn-confirm-ok").addEventListener("click", () => {
+        if (typeof confirmCallback === "function") {
+          confirmCallback();
+        }
+        closeConfirmModal();
+      });
+
+      // Export, WhatsApp, Print
+      document.getElementById("btn-copy-whatsapp").addEventListener("click", copyWhatsAppSummary);
+      document.getElementById("btn-export-csv").addEventListener("click", exportToCsv);
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
+    }
+
+    // Boot App
+    window.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+      renderAll();
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
